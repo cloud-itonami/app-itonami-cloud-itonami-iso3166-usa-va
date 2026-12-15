@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-usa-va
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.vavendorcompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-usa-va")
+  (:iri-base "https://itonami.cloud/ns/va-vendor-compliance#")
+
+  (class :va-vendor-compliance/VendorRegistrationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:va-vendor-compliance/DomainGovernedArtifact])
+    (:primary-key :va-vendor-compliance/entityId)
+    (:required [:va-vendor-compliance/entityId :va-vendor-compliance/vendorLegalName :va-vendor-compliance/cageCode :va-vendor-compliance/samRegistrationDate :va-vendor-compliance/vaRegistrationStatus :va-vendor-compliance/registrationFeePaid])
+    (:invariant "A VendorRegistrationRecord must transition through samRegistrationDate → vaRegistrationStatus before becoming eligible for ComplianceObligat")
+    (:meaning "governs"))
+
+  (class :va-vendor-compliance/ProcurementRegulation
+    (:extends [:kotoba/Resource])
+    (:implements [:va-vendor-compliance/DomainGovernedArtifact])
+    (:primary-key :va-vendor-compliance/entityId)
+    (:required [:va-vendor-compliance/entityId :va-vendor-compliance/citationLabel :va-vendor-compliance/chapterCode :va-vendor-compliance/partNumber :va-vendor-compliance/sectionNumber :va-vendor-compliance/lastVerifiedDate :va-vendor-compliance/nodePath])
+    (:invariant "Every ProcurementRegulation must have at least one CitationVerification with verificationResult of 'match' and a verificationDate within the")
+    (:meaning "validates"))
+
+  (class :va-vendor-compliance/VeteranPreferenceProgram
+    (:extends [:kotoba/Resource])
+    (:implements [:va-vendor-compliance/DomainGovernedArtifact])
+    (:primary-key :va-vendor-compliance/entityId)
+    (:required [:va-vendor-compliance/entityId :va-vendor-compliance/programName :va-vendor-compliance/certificationActive :va-vendor-compliance/governingCfrPart :va-vendor-compliance/programStatus :va-vendor-compliance/lastStatusChange])
+    (:invariant "A VeteranPreferenceProgram with certificationActive=false must not be linked to any ComplianceObligation marked isMandatory=true.")
+    (:meaning "governs"))
+
+  (class :va-vendor-compliance/ComplianceObligation
+    (:extends [:kotoba/Resource])
+    (:implements [:va-vendor-compliance/DomainGovernedArtifact])
+    (:primary-key :va-vendor-compliance/entityId)
+    (:required [:va-vendor-compliance/entityId :va-vendor-compliance/obligationDescription :va-vendor-compliance/severityLevel :va-vendor-compliance/deadlineDays :va-vendor-compliance/isMandatory :va-vendor-compliance/sourceRegulationId])
+    (:invariant "An OperatorEngagement must not reference any ComplianceObligation whose severityLevel is 'critical' without a corresponding licensed profess")
+    (:meaning "constrains"))
+
+  (class :va-vendor-compliance/CitationVerification
+    (:extends [:kotoba/Resource])
+    (:implements [:va-vendor-compliance/DomainGovernedArtifact])
+    (:primary-key :va-vendor-compliance/entityId)
+    (:required [:va-vendor-compliance/entityId :va-vendor-compliance/verifiedLabelDescription :va-vendor-compliance/verificationDate :va-vendor-compliance/verificationResult :va-vendor-compliance/sourceUrl])
+    (:invariant "Every ProcurementRegulation citationLabel must be byte-exact against the eCFR versioner API response recorded in its linked CitationVerifica")
+    (:meaning "validates"))
+
+  (class :va-vendor-compliance/OperatorEngagement
+    (:extends [:kotoba/Resource])
+    (:implements [:va-vendor-compliance/DomainGovernedArtifact])
+    (:primary-key :va-vendor-compliance/entityId)
+    (:required [:va-vendor-compliance/entityId :va-vendor-compliance/operatorName :va-vendor-compliance/engagementScope :va-vendor-compliance/engagementStartDate :va-vendor-compliance/engagementEndDate :va-vendor-compliance/isActive])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An engagement record tracking an independent operator's interaction with VA procurement compliance workflows, including scope and deliverables."))
+
+  (relation :va-vendor-compliance/vendorRegistrationObligations
+    (:from :va-vendor-compliance/VendorRegistrationRecord)
+    (:to :va-vendor-compliance/ComplianceObligation)
+    (:foreign-key :va-vendor-compliance/entityId))
+
+  (relation :va-vendor-compliance/regulationCreatesObligation
+    (:from :va-vendor-compliance/ProcurementRegulation)
+    (:to :va-vendor-compliance/ComplianceObligation)
+    (:foreign-key :va-vendor-compliance/entityId))
+
+  (relation :va-vendor-compliance/regulationVerifiedBy
+    (:from :va-vendor-compliance/ProcurementRegulation)
+    (:to :va-vendor-compliance/CitationVerification)
+    (:foreign-key :va-vendor-compliance/entityId))
+
+  (relation :va-vendor-compliance/programGovernsRegulation
+    (:from :va-vendor-compliance/VeteranPreferenceProgram)
+    (:to :va-vendor-compliance/ProcurementRegulation)
+    (:foreign-key :va-vendor-compliance/entityId))
+
+  (relation :va-vendor-compliance/engagementCoversVendor
+    (:from :va-vendor-compliance/OperatorEngagement)
+    (:to :va-vendor-compliance/VendorRegistrationRecord)
+    (:foreign-key :va-vendor-compliance/entityId))
+
+  (action :va-vendor-compliance/register-vendor-va
+    (:target :va-vendor-compliance/VendorRegistrationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiate or update a vendor's registration record with the Department of Veterans Affairs, including SAM.gov coordination and fee tracking."))
+
+  (action :va-vendor-compliance/verify-citation-ecfr
+    (:target :va-vendor-compliance/CitationVerification)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new citation verification record by checking a regulation citation against the official eCFR versioner API and recording the byte-exact result."))
+
+  (action :va-vendor-compliance/flag-compliance-gap
+    (:target :va-vendor-compliance/ComplianceObligation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create or update a compliance obligation record when a gap is identified between a vendor's current status and VA procurement requirements."))
+
+  (action :va-vendor-compliance/update-program-status
+    (:target :va-vendor-compliance/VeteranPreferenceProgram)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Update the certification status and governing details of a veteran-preference program, such as tracking the sunset of 38 CFR part 74 certifications."))
+
+  (action :va-vendor-compliance/open-operator-engagement
+    (:target :va-vendor-compliance/OperatorEngagement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new compliance navigation engagement for an independent operator working within VA procurement scope."))
+
+)
