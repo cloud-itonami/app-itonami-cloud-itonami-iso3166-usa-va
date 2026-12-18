@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ComplianceObligation } from './ComplianceObligation.js';
-import type { CitationVerification } from './CitationVerification.js';
-import type { VeteranPreferenceProgram } from './VeteranPreferenceProgram.js';
+import type { Iso3166UsaVaSchemeEntry } from './Iso3166UsaVaSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,41 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ProcurementRegulation {
+export namespace Iso3166UsaVaReceipt {
   export type PropertyKeys =
-    | 'chapterCode'
-    | 'citationLabel'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastVerifiedDate'
-    | 'nodePath'
-    | 'partNumber'
-    | 'sectionNumber'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly governedPrograms: $SingleLinkAccessor<VeteranPreferenceProgram>;
-    readonly obligations: ComplianceObligation.ObjectSet;
-    readonly verifications: CitationVerification.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166UsaVaSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ChapterCode'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly chapterCode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CitationLabel'
-     */
-    readonly citationLabel: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,12 +58,6 @@ export namespace ProcurementRegulation {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -85,27 +70,39 @@ export namespace ProcurementRegulation {
     /**
      *   property status: active
      *
-     *   display name: 'LastVerifiedDate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastVerifiedDate: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NodePath'
+     *   display name: 'ReceiptId'
      */
-    readonly nodePath: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'PartNumber'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly partNumber: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SectionNumber'
+     *   display name: 'RootCid'
      */
-    readonly sectionNumber: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -118,38 +115,44 @@ export namespace ProcurementRegulation {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ProcurementRegulation, ProcurementRegulation.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166UsaVaReceipt, Iso3166UsaVaReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ProcurementRegulation.Props = keyof ProcurementRegulation.Props,
-  > = $Osdk.Instance<ProcurementRegulation, OPTIONS, K>;
+    K extends keyof Iso3166UsaVaReceipt.Props = keyof Iso3166UsaVaReceipt.Props,
+  > = $Osdk.Instance<Iso3166UsaVaReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ProcurementRegulation.Props = keyof ProcurementRegulation.Props,
+    K extends keyof Iso3166UsaVaReceipt.Props = keyof Iso3166UsaVaReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ProcurementRegulation extends $ObjectTypeDefinition {
+export interface Iso3166UsaVaReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ProcurementRegulation';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166UsaVaReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ProcurementRegulation.ObjectSet;
-    props: ProcurementRegulation.Props;
-    linksType: ProcurementRegulation.Links;
-    strictProps: ProcurementRegulation.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'ProcurementRegulation';
-    description: 'A specific regulation or clause from 38 CFR chapter I or 48 CFR chapter 8 (VAAR) that governs VA procurement activities.';
-    displayName: 'Procurement Regulation';
+    objectSet: Iso3166UsaVaReceipt.ObjectSet;
+    props: Iso3166UsaVaReceipt.Props;
+    linksType: Iso3166UsaVaReceipt.Links;
+    strictProps: Iso3166UsaVaReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166UsaVaReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-USA-VA.';
+    displayName: 'ISO3166-USA-VA Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -157,32 +160,24 @@ export interface ProcurementRegulation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedPrograms: $ObjectMetadata.Link<VeteranPreferenceProgram, false>;
-      obligations: $ObjectMetadata.Link<ComplianceObligation, true>;
-      verifications: $ObjectMetadata.Link<CitationVerification, true>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166UsaVaSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ChapterCode'
+       *   display name: 'CanonicalTargetId'
        */
-      chapterCode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CitationLabel'
-       */
-      citationLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,12 +193,6 @@ export interface ProcurementRegulation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -216,27 +205,39 @@ export interface ProcurementRegulation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastVerifiedDate'
+       *   display name: 'OntologyVerificationState'
        */
-      lastVerifiedDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NodePath'
+       *   display name: 'ReceiptId'
        */
-      nodePath: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PartNumber'
+       *   display name: 'RepositoryAnchorId'
        */
-      partNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SectionNumber'
+       *   display name: 'RootCid'
        */
-      sectionNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,22 +250,28 @@ export interface ProcurementRegulation extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.ProcurementRegulation';
+    rid: 'ri.Iso3166UsaVaReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ProcurementRegulation = {
+export const Iso3166UsaVaReceipt = {
   type: 'object',
-  apiName: 'ProcurementRegulation',
+  apiName: 'Iso3166UsaVaReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ProcurementRegulation',
+    rid: 'ri.Iso3166UsaVaReceipt',
   },
-} satisfies ProcurementRegulation & { internalDoNotUseMetadata: { rid: string } } as ProcurementRegulation;
+} satisfies Iso3166UsaVaReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166UsaVaReceipt;
